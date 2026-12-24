@@ -280,7 +280,7 @@ const TEAMS=[
  members:["梦见月瑞希","奥黛塔","女皇","沃雅妮莎"],
  rows:[["梦见月瑞希",8946896,93697,"54.52%",225,"57秒 (59%)"],["奥黛塔",4638272,48574,"28.26%",111,"12秒 (13%)"],["女皇",2742273,28719,"16.71%",155,"21秒 (22%)"],["沃雅妮莎",82680,866,"0.50%",30,"6秒 (6%)"],["剧变反应",0,0,"0.00%",null,"—"]],
  panels:[["梦见月瑞希","70% / 137%","181%","0.00%","17905","1045","810"],["奥黛塔","84% / 212%","116%","12.00%","17970","2703","876"],["女皇","90% / 180%","211%","0.00%","19330","1979","850"],["沃雅妮莎","28% / 66%","132%","0.00%","56477","871","548"]]},
-{img:"pic/72a0b4b2a29def58a95fb498baa72e24.jpg",total:2061.76,dps:195966,max:807412,maxBy:"女皇",time:105.21,wp:{"女皇":"星鹫","奥黛塔":"雾切","达妮卡":"西风","阿罗夏":"香韵"},wt:{"奥黛塔":"","达妮卡":""},tag:"（19~20w,柔风差2w）",cp:{"女皇":"cp22","奥黛塔":"cp23"},
+{img:"pic/72a0b4b2a29def58a95fb498baa72e24.jpg",total:2061.76,dps:195966,max:807412,maxBy:"女皇",time:105.21,wp:{"女皇":"星鹫","奥黛塔":"雾切","达妮卡":"西风","阿罗夏":"香韵"},wt:{"奥黛塔":"","达妮卡":""},tag:"（19~20w,柔风差2w）",art:{"女皇":"幻灭"},dn:{"女皇":"安娜丝塔夏"},cp:{"女皇":"cp22","奥黛塔":"cp23"},
  members:["女皇","奥黛塔","达妮卡","阿罗夏"],
  rows:[["女皇",15044017,142990,"72.97%",158,"68秒 (65%)"],["奥黛塔",4790560,45533,"23.24%",119,"12秒 (11%)"],["达妮卡",566042,5380,"2.75%",79,"15秒 (15%)"],["阿罗夏",217000,2063,"1.05%",100,"10秒 (10%)"],["剧变反应",0,0,"0.00%",null,"—"]],
  panels:[["女皇","70% / 237%","134%","0.00%","19761","2393","852"],["奥黛塔","84% / 212%","116%","12.00%","17970","2703","876"],["达妮卡","82% / 94%","190%","0.00%","19440","2171","850"],["阿罗夏","64% / 78%","247%","0.00%","17583","791","843"]]},
@@ -356,6 +356,7 @@ function showImg(btn){
     th.querySelectorAll("img[data-src]").forEach(im=>{if(!im.getAttribute("src"))im.src=im.getAttribute("data-src");});
   }
 }
+const dnName=(t,n)=>(t.dn&&t.dn[n])||n;
 function cpHtml(t){
   const items=[];
   (t.members||[]).forEach(m=>{
@@ -369,7 +370,7 @@ function cpHtml(t){
   });
   if(!items.length)return "";
   return '<div class="cps"><h4>角色配置</h4><div class="cpscroll">'+items.map(x=>{
-    const m=x[0],e=x[1];
+    const m=dnName(t,x[0]),e=x[1];
     return '<div class="cpitem"><img data-src="'+e[1]+'" data-full="'+e[0]+'" alt="'+m+' 配置" onclick="openLB(this.dataset.full,this)">'+
            '<span>'+m+(e[2]?'<i>'+e[2]+'</i>':"")+'</span></div>';
   }).join("")+'</div><p class="tip">左右滑动查看，点击放大</p></div>';
@@ -416,7 +417,7 @@ function render(){
     TEAMS.forEach(t=>{const m=t.members[0];if(!best.has(m)||t.dps>best.get(m).dps)best.set(m,t);});
     pool=[...best.values()];
   }
-  let arr=pool.filter(t=>!kw||t.members.some(m=>m.includes(kw)));
+  let arr=pool.filter(t=>!kw||t.members.some(m=>m.includes(kw)||((t.dn&&t.dn[m])||"").includes(kw)));
   const s=sort.value;
   const key=t=>s==="main"?t.mainDps:s==="max"?t.max:t.dps;
   if(s==="role"){
@@ -445,7 +446,7 @@ function render(){
       const pctv=parseFloat(r[3]);
       const st=(r[5].match(/(\d+%)/)||["","—"])[1];
       return `<tr class="${isMain?'mainC':''}" ${isTrans?'style="color:var(--tx3)"':''}>
-        <td>${r[0]}</td><td class="num">${fmt(r[2])}</td>
+        <td>${dnName(t,r[0])}</td><td class="num">${fmt(r[2])}</td>
         <td class="num"><span class="pct"><span class="bar"><i style="width:${Math.min(100,pctv)}%"></i></span><em>${r[3]}</em></span></td>
         <td class="num">${st}</td></tr>`;
     }).join("");
@@ -454,7 +455,7 @@ function render(){
       const sts=(t.st&&t.st[p[0]])||STATS[p[0]]||[], cell=k=>k
         ?`<td class="num st"><b>${k==="em"?(EM[p[0]]||"—"):k==="er"?p[2]:p[SIDX[k]]}</b><small>${SLBL[k]}</small></td>`
         :`<td class="num st"><b>—</b><small>—</small></td>`;
-      return `<tr class="${isMain?'mainC':''}"><td>${p[0]}</td><td>${(t.wp&&t.wp[p[0]])||WEAPON[p[0]]||"—"}</td><td class="num">${p[1]}</td><td class="num">${p[2]}</td>${cell(sts[0])}${cell(sts[1])}<td class="arti">${(t.art&&t.art[p[0]])||ARTI[p[0]]||"—"}</td></tr>`;
+      return `<tr class="${isMain?'mainC':''}"><td>${dnName(t,p[0])}</td><td>${(t.wp&&t.wp[p[0]])||WEAPON[p[0]]||"—"}</td><td class="num">${p[1]}</td><td class="num">${p[2]}</td>${cell(sts[0])}${cell(sts[1])}<td class="arti">${(t.art&&t.art[p[0]])||ARTI[p[0]]||"—"}</td></tr>`;
     }).join("");
     return `<div class="card" data-idx="${TEAMS.indexOf(t)}">
       <div class="head">
