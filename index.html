@@ -57,6 +57,7 @@ h1{font-size:20px;font-weight:600;margin-bottom:4px}
 .kpi2{text-align:right;flex:none;width:96px}
 .kpi2 small{display:block;font-size:11px;color:var(--tx3)}
 .kpi2 b{font-size:14px;font-weight:500}
+.kpi2 .gold{display:block;font-size:11px;font-weight:600;color:#b8860b;line-height:1.3}
 .arrow{flex:none;color:var(--tx3);font-size:12px;width:34px;text-align:center;transition:transform .2s}
 .card.open .arrow{transform:rotate(180deg)}
 .detail{display:none;border-top:1px solid var(--line2);padding:16px 18px 14px}
@@ -308,6 +309,8 @@ const CONST={
   "爱可菲":1,"那维莱特":1,"魈":1,
   "神里绫华":3,"阿蕾奇诺":3,"梦见月瑞希":3,"旅行者":2
 };
+const CHAR4=["叶洛亚","阿罗夏","砂糖","班尼特","珐露珊","菲谢尔","夏沃蕾","香菱","迪奥娜","久岐忍","行秋"];
+const WP4=["西风","讨龙","柔风","匣里灭辰","纺琴","祭礼","狼牙","流浪乐章"];
 const STATS={
   "纳西妲":["em"],"久岐忍":["em"],"砂糖":["em"],"梦见月瑞希":["em"],
   "神里绫华":["dmg","atk"],"爱可菲":["dmg","atk"],"魈":["dmg","atk"],"雷电将军":["dmg","atk"],
@@ -398,6 +401,13 @@ TEAMS.forEach(t=>{
   if(t.weapon&&!(mc in t.wtag))t.wtag[mc]=t.weapon;
   t.mainDps=t.rows[0]?(t.rows[0][2]||0):0;
   t.mainName=t.rows[0]?t.rows[0][0]:"";
+  t.gold=(t.members||[]).reduce((s,m)=>{
+    const cn=t.cns[m]||0;
+    const cg=CHAR4.includes(m)?0:1+cn;
+    const wp=(t.wp&&t.wp[m])||WEAPON[m]||"—";
+    const wg=(wp==="—"||WP4.includes(wp))?0:1;
+    return s+cg+wg;
+  },0);
 });
 const list=document.getElementById("list"),q=document.getElementById("q"),sort=document.getElementById("sort"),count=document.getElementById("count"),subcount=document.getElementById("subcount"),eye=document.getElementById("eye");
 let allOpen=false,eyeOn=true;
@@ -462,7 +472,7 @@ function render(){
         <span class="rank ${rank<=3?'top':''}">${rank}</span>
         <div class="tname"><div class="namescroll"><b>${t.members.map(m=>m+(t.cns[m]?'<span class="csn">'+t.cns[m]+'</span>':"")+(t.wtag[m]?'<span class="wtag">('+t.wtag[m]+")</span>":"")).join(" + ")}${t.tag?'<span class="tag'+(t.tagWarn?" warn":"")+'">'+t.tag+"</span>":""}</b></div><div class="dpsbar"><i style="width:${(t.dps/maxDps*100).toFixed(1)}%"></i></div></div>
         <div class="kpi"><small>队伍 DPS</small><b>${fmt(t.dps)}</b><small class="mdps">${s==="role"?(gain!==null?"较下一队 +"+gain.toFixed(1)+"%":""):s==="max"?t.maxBy+" "+fmt(t.max):t.mainName+" "+fmt(t.mainDps)}</small></div>
-        <div class="kpi2"><small>${t.main[0]} 暴击/暴伤</small><b>${t.crit}</b></div>
+        <div class="kpi2"><small class="gold">${t.gold}金</small><small>${t.main[0]} 暴击/暴伤</small><b>${t.crit}</b></div>
         <span class="arrow">▼</span>
       </div>
       <div class="detail">
